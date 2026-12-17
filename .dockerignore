@@ -1,0 +1,30 @@
+# Keep the image to what the site needs at runtime.
+.git
+.github
+.gitattributes
+.gitignore
+.claude
+.vscode
+.idea
+node_modules
+tests
+test-results
+playwright-report
+playwright.config.*
+package.json
+package-lock.json
+README.md
+Dockerfile
+.dockerignore
+docker-compose*.yml
+.env
+.env.*
+*.local.php
+*.log
+
+# Data belongs in volumes, never in the image.
+assets/uploads/*
+!assets/uploads/.htaccess
+!assets/uploads/index.html
+storage/private/*
+!storage/private/.gitkeep

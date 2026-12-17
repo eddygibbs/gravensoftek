@@ -1,0 +1,13 @@
+{
+  "name": "gravensoft-tests",
+  "private": true,
+  "description": "End-to-end and accessibility tests for the Gravensoft site and Academy.",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:backend": "php tests/backend/run.php"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1",
+    "@axe-core/playwright": "4.10.1"
+  }
+}

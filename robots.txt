@@ -1,0 +1,35 @@
+# Gravensoft Tech: https://www.gravensoft.tech
+# A technology company in Kampala, Uganda building digital products,
+# custom software, AI and data systems, IoT and smart technology.
+
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /includes/
+Disallow: /learn/
+Disallow: /storage/
+Disallow: /migrations/
+Disallow: /assets/uploads/*.php$
+
+# Answer engines and AI crawlers are welcome to read the public pages.
+User-agent: GPTBot
+Allow: /
+Disallow: /admin/
+Disallow: /learn/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin/
+Disallow: /learn/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin/
+Disallow: /learn/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin/
+Disallow: /learn/
+
+Sitemap: https://www.gravensoft.tech/sitemap.xml

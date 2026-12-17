@@ -1,0 +1,73 @@
+# Gravensoft production stack: the website and its own MySQL.
+#
+# Used by Coolify on the server: Coolify pulls this repository, builds the
+# image from the Dockerfile and starts both services. No ports are
+# published: the reverse proxy reaches the app over Docker's network, and
+# the database is never reachable from outside. Settings come from the
+# environment; see .env.example for the full list.
+#
+# SERVICE_PASSWORD_64_* are generated and stored by Coolify on the first
+# deploy, so nobody has to choose or type the database passwords. For a
+# local run, set them in .env.local.
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      APP_DEBUG: ${APP_DEBUG:-0}
+      SITE_URL: ${SITE_URL:?Set SITE_URL to the public address, e.g. https://gravensoft.com}
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: gravensoft
+      DB_USER: gravensoft
+      DB_PASS: ${SERVICE_PASSWORD_64_MYSQL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_SECURE: ${SMTP_SECURE:-tls}
+      MAIL_FROM: ${MAIL_FROM:-}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-10.0.0.0/8 172.16.0.0/12 192.168.0.0/16}
+    volumes:
+      - uploads:/var/www/html/assets/uploads
+      - private:/var/www/html/storage/private
+    depends_on:
+      db:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1G
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_DATABASE: gravensoft
+      MYSQL_USER: gravensoft
+      MYSQL_PASSWORD: ${SERVICE_PASSWORD_64_MYSQL}
+      MYSQL_ROOT_PASSWORD: ${SERVICE_PASSWORD_64_MYSQLROOT}
+      TZ: Africa/Kampala
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 1G
+
+volumes:
+  uploads:
+  private:
+  dbdata:

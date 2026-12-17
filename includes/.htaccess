@@ -1,0 +1,2 @@
+# PHP includes only — never requested directly over HTTP.
+Require all denied

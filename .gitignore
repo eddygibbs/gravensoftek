@@ -1,0 +1,32 @@
+# Server-specific secrets
+includes/config.local.php
+*.local.php
+.env
+.env.*
+!.env.example
+
+# Local database snapshot (contains demo data; keep it off the public repo)
+database/
+
+# Private learner files (proofs, submissions, downloads) — never commit
+storage/private/*
+!storage/private/.gitkeep
+
+# User uploads are content, not code
+assets/uploads/*
+!assets/uploads/.htaccess
+!assets/uploads/index.html
+
+# Tooling and test output
+node_modules/
+tests/e2e/.results/
+tests/e2e/.screens/
+playwright-report/
+test-results/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

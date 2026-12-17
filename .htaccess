@@ -1,0 +1,90 @@
+# =====================================================================
+#  GRAVENSOFT TECH
+#  Works from the web root or from any subdirectory — no absolute paths.
+# =====================================================================
+
+Options -Indexes -MultiViews
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Serve the generated sitemap under its conventional name.
+    RewriteRule ^sitemap\.xml$ sitemap.php [L]
+    # A plain-text guide to the site for AI assistants (llmstxt.org).
+    RewriteRule ^llms\.txt$ llms.php [L]
+
+    # Tooling and private folders: refuse before any clean-URL handling.
+    RewriteRule (^|/)(tests|tools|node_modules|migrations|storage|docker|\.git|\.github)(/|$) - [R=404,L]
+
+    # Clean URLs. Old .php addresses (GET/HEAD only, so form posts are
+    # never lost) answer with a permanent redirect to the clean form:
+    #   /learn/index.php -> /learn/     /about.php?x=1 -> /about?x=1
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s[^?\s]*\.php[\s?]
+    RewriteCond %{REQUEST_URI} ^(.*/)index\.php$
+    RewriteRule \.php$ %1 [R=301,L,NE]
+
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s[^?\s]*\.php[\s?]
+    RewriteCond %{REQUEST_URI} !/sitemap\.php$
+    RewriteCond %{REQUEST_URI} ^(.+)\.php$
+    RewriteRule \.php$ %1 [R=301,L,NE]
+
+    # A trailing slash on a page that is not a folder goes to the clean
+    # address: /academy/ -> /academy.
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} ^(.+)/$
+    RewriteRule ^ %1 [R=301,L,NE]
+
+    # A clean address runs the matching script. Only on the first pass:
+    # otherwise /academy/x would map back to academy.php and loop forever.
+    RewriteCond %{ENV:REDIRECT_STATUS} ^$
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME}.php -f
+    RewriteRule ^(.+)$ $1.php [L]
+</IfModule>
+
+# ---- Never serve these ------------------------------------------------
+<FilesMatch "^(database\.sql|composer\.(json|lock)|package(-lock)?\.json|playwright\.config\.[cm]?js|README\.md|\.gitignore|\.git.*|.*\.local\.php|Dockerfile|docker-compose.*\.yml|\.dockerignore|\.env.*)$">
+    Require all denied
+</FilesMatch>
+
+# Tooling and private folders (each also carries its own deny rule).
+<IfModule mod_alias.c>
+    RedirectMatch 404 ^/(.*/)?(\.git|\.github|node_modules|tests|tools|storage|migrations|docker)(/|$)
+</IfModule>
+
+# ---- Compression ------------------------------------------------------
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml \
+        application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+# ---- Caching ----------------------------------------------------------
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css                "access plus 1 year"
+    ExpiresByType application/javascript  "access plus 1 year"
+    ExpiresByType image/jpeg              "access plus 6 months"
+    ExpiresByType image/png               "access plus 6 months"
+    ExpiresByType image/webp              "access plus 6 months"
+    ExpiresByType image/svg+xml           "access plus 6 months"
+    ExpiresByType font/woff2              "access plus 1 year"
+    ExpiresByType text/html               "access plus 0 seconds"
+</IfModule>
+
+# ---- Security headers -------------------------------------------------
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+# ---- Correct MIME for the self-hosted fonts ---------------------------
+<IfModule mod_mime.c>
+    AddType font/woff2 .woff2
+    AddType application/manifest+json .webmanifest
+</IfModule>

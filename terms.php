@@ -1,0 +1,17 @@
+<?php
+require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/legal.php';
+
+legal_render('terms.php', 'Terms of use',
+    'The rules for using the Gravensoft Tech website and Gravensoft Academy: accounts, enrolment, payments, your work and ours.',
+    '26 November 2026', [
+    ['agree', 'Agreeing to these terms', '<p>By using this website or creating an Academy account you agree to these terms and to our <a href="privacy">privacy policy</a>. If you use the Academy on behalf of an organisation, you confirm you may accept these terms for it.</p>'],
+    ['accounts', 'Your account', '<p>Give accurate details and keep your password private; you are responsible for activity on your account. One person per account. Learner accounts are created by learners themselves. Instructor accounts are created only by the Academy team and are used for teaching, not for taking courses. We may suspend an account that breaks these terms or puts other users at risk.</p>'],
+    ['courses', 'Courses and intakes', '<p>Courses run in intakes with a start date, weekly live studios and assignment deadlines. Seats are limited and are confirmed once payment is confirmed. We may move a live studio, change an instructor or adjust course content to keep it current; if an intake is cancelled you can move to another intake or receive a full refund.</p>'],
+    ['payments', 'Fees and payments', '<p>Prices are in Uganda shillings and shown before you pay. Depending on the course you may pay once, in instalments or by monthly subscription. Access depends on payments being up to date: if an instalment or renewal is missed, access pauses until it is paid, and your progress is kept. Refunds follow our <a href="refunds">refund policy</a>.</p>'],
+    ['conduct', 'Conduct and honest work', '<p>Be respectful in questions, studios and feedback. Submit your own work: you may use references, libraries and AI tools where an assignment allows it, but say how you used them. Plagiarised or purchased work can be failed and may lead to removal from the course without a refund. Do not share course materials or meeting links outside your intake.</p>'],
+    ['content', 'Your work and ours', '<p>You keep ownership of the work you submit. You allow us to store it, show it to your instructor and use it to assess you. It is published in the Showcase only with your consent. Course materials, videos and the platform itself belong to Gravensoft Tech or our instructors; you may use them for your own learning but not resell or republish them.</p>'],
+    ['certificates', 'Certificates', '<p>A certificate is issued when you pass the course requirements, including the capstone. Each certificate carries a code anyone can check on our verification page. We may revoke a certificate obtained through dishonest work.</p>'],
+    ['liability', 'Liability', '<p>We work hard to keep the site and courses accurate and available, but we provide them as they are and cannot promise they will be uninterrupted or free of errors. To the extent the law allows, our liability for any claim about a course is limited to the fees you paid for it.</p>'],
+    ['law', 'Governing law and changes', '<p>These terms are governed by the laws of Uganda, and the courts of Uganda have jurisdiction. We may update these terms; the date at the top shows the latest version, and we will notify Academy learners of significant changes.</p>'],
+]);

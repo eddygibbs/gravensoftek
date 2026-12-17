@@ -1,0 +1,47 @@
+# Check every push to main (PHP lint and a test build of the image), then
+# ask Coolify to redeploy. Coolify pulls the repository and builds the
+# image on the server itself.
+#
+# Deploying needs two repository secrets (Settings > Secrets > Actions):
+#   COOLIFY_WEBHOOK  the resource's deploy webhook URL from Coolify
+#   COOLIFY_TOKEN    a Coolify API token limited to "deploy"
+# Until both exist the workflow only checks.
+
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint PHP
+        run: |
+          docker run --rm -v "$PWD:/app" -w /app php:8.4-cli \
+            sh -c 'find . -name "*.php" -not -path "./node_modules/*" -print0 | xargs -0 -n1 php -l > /dev/null'
+
+      - name: Test build of the image
+        run: docker build -t gravensoft:ci .
+
+      - name: Deploy on Coolify
+        env:
+          WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
+          TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          if [ -z "$WEBHOOK" ] || [ -z "$TOKEN" ]; then
+            echo "Coolify secrets not set yet: checks passed, deploy skipped."
+            exit 0
+          fi
+          curl -fsS --max-time 60 -H "Authorization: Bearer $TOKEN" "$WEBHOOK"

@@ -1,0 +1,2 @@
+# Migrations run from the command line or the admin panel — never over HTTP.
+Require all denied

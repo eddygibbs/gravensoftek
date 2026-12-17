@@ -1,0 +1,12 @@
+# Learner portal. The service worker must never be cached long-term.
+<Files "sw.js">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-cache"
+        Header set Service-Worker-Allowed "./"
+    </IfModule>
+</Files>
+<FilesMatch "\.webmanifest$">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "public, max-age=3600"
+    </IfModule>
+</FilesMatch>
